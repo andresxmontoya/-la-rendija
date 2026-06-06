@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La rendija — A. Montoya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --negro: #1a1a18;
+    --crema: #f4f0e8;
+    --ocre: #8a7f68;
+    --texto-oscuro: #2c2b28;
+    --texto-claro: #e8e4d9;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--negro);
+    touch-action: pan-y;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* Carrusel */
+  .carousel {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .slide {
+    min-width: 100vw;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Fondos por slide */
+  .s1 { background: var(--negro); }
+  .s2 { background: var(--crema); }
+  .s3 { background: var(--texto-oscuro); }
+  .s4 { background: var(--crema); }
+  .s5 { background: var(--negro); }
+  .s6 { background: var(--ocre); }
+
+  /* Tipografía */
+  .poema {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(17px, 4.5vw, 22px);
+    line-height: 1.85;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .s1 .poema { color: var(--texto-claro); font-size: clamp(26px, 8vw, 40px); font-style: italic; font-weight: 400; }
+  .s2 .poema { color: var(--texto-oscuro); }
+  .s3 .poema { color: var(--texto-claro); font-style: italic; }
+  .s4 .poema { color: var(--texto-oscuro); }
+  .s5 .poema { color: var(--texto-claro); }
+  .s6 .poema { color: var(--crema); }
+
+  .cancion {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(15px, 3.8vw, 19px);
+    color: var(--ocre);
+    margin-top: 20px;
+    text-align: center;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(13px, 3.2vw, 16px);
+    color: var(--ocre);
+    margin-top: 10px;
+    text-align: center;
+    line-height: 1.7;
+    animation: fadeUp 1.1s ease both;
+  }
+
+  /* Portada */
+  .byline {
+    position: absolute;
+    bottom: 32px;
+    left: 32px;
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--texto-claro);
+    opacity: 0.4;
+    animation: fadeIn 1.2s ease both;
+  }
+
+  /* Acento línea vertical slide 6 */
+  .accent-line {
+    width: 1px;
+    height: 44px;
+    background: var(--crema);
+    opacity: 0.35;
+    margin-bottom: 28px;
+    animation: growDown 0.6s ease both;
+  }
+
+  /* Línea decorativa slide 3 */
+  .dash {
+    width: 28px;
+    height: 1px;
+    background: var(--texto-claro);
+    opacity: 0.25;
+    margin: 28px auto 0;
+  }
+
+  /* Paginación */
+  .dots {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 7px;
+    z-index: 100;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: rgba(255,255,255,0.85);
+    transform: scale(1.3);
+  }
+
+  /* Flechas */
+  .arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 22px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 100;
+    transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .arrow:hover { background: rgba(255,255,255,0.15); }
+  .arrow.prev { left: 12px; }
+  .arrow.next { right: 12px; }
+  .arrow.hidden { opacity: 0; pointer-events: none; }
+
+  /* Número slide */
+  .slide-num {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    font-family: 'Lato', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    opacity: 0.3;
+  }
+  .s1 .slide-num, .s3 .slide-num, .s5 .slide-num { color: var(--texto-claro); }
+  .s2 .slide-num, .s4 .slide-num { color: var(--texto-oscuro); }
+  .s6 .slide-num { color: var(--crema); }
+
+  /* Animaciones */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 0.4; }
+  }
+  @keyframes growDown {
+    from { transform: scaleY(0); opacity: 0; }
+    to   { transform: scaleY(1); opacity: 0.35; }
+  }
+
+  /* Hint swipe en mobile */
+  .hint {
+    position: fixed;
+    bottom: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    font-family: 'Lato', sans-serif;
+    animation: fadeIn 2s ease 1.5s both;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="carousel" id="carousel">
+  <div class="track" id="track">
+
+    <!-- 1 Portada -->
+    <div class="slide s1">
+      <p class="poema">La rendija</p>
+      <div class="byline">A. Montoya</div>
+      <span class="slide-num">1 / 6</span>
+    </div>
+
+    <!-- 2 -->
+    <div class="slide s2">
+      <p class="poema">Hay personas que aprendieron<br>a no doblarse.</p>
+      <span class="slide-num">2 / 6</span>
+    </div>
+
+    <!-- 3 -->
+    <div class="slide s3">
+      <p class="poema">
+        No de maldad.<br><br>
+        De miedo.<br><br>
+        O de tanto golpe que el alma hizo costra<br>
+        y la costra hizo silencio.<br><br>
+        Ella es así, nada más.
+      </p>
+      <div class="dash"></div>
+      <span class="slide-num">3 / 6</span>
+    </div>
+
+    <!-- 4 -->
+    <div class="slide s4">
+      <p class="poema">Pero una noche<br>ella le cantó a su niña.</p>
+      <p class="cancion">Chiquitita, dime porqué</p>
+      <p class="sub">Cantaba bajito,<br>para que solo ellas dos escucharan.</p>
+      <span class="slide-num">4 / 6</span>
+    </div>
+
+    <!-- 5 -->
+    <div class="slide s5">
+      <p class="poema">
+        En esa canción cabían<br>
+        dentro de ella<br>
+        todas las cosas que nunca dijo,<br>
+        todos los abrazos que no dio,<br>
+        todos los te quiero<br>
+        que se le atragantaron.
+      </p>
+      <span class="slide-num">5 / 6</span>
+    </div>
+
+    <!-- 6 Cierre -->
+    <div class="slide s6">
+      <div class="accent-line"></div>
+      <p class="poema">
+        La belleza no vive<br>en sitios blandos.<br><br>
+        Vive en la grieta.<br><br>
+        En el instante en que lo duro<br>se abre un poco<br>
+        y deja salir algo demasiado grande<br>
+        para tan poca rendija.
+      </p>
+      <span class="slide-num">6 / 6</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- Navegación -->
+<button class="arrow prev hidden" id="prev" aria-label="Anterior">&#8592;</button>
+<button class="arrow next" id="next" aria-label="Siguiente">&#8594;</button>
+
+<div class="dots" id="dots"></div>
+<p class="hint">desliza</p>
+
+<script>
+  const track = document.getElementById('track');
+  const total = 6;
+  let current = 0;
+  let startX = 0;
+  let isDragging = false;
+
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  // Crear dots
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    current = Math.max(0, Math.min(n, total - 1));
+    track.style.transform = `translateX(-${current * 100}vw)`;
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    prevBtn.classList.toggle('hidden', current === 0);
+    nextBtn.classList.toggle('hidden', current === total - 1);
+    // re-animar texto
+    const slides = document.querySelectorAll('.slide');
+    const activeSlide = slides[current];
+    activeSlide.querySelectorAll('.poema, .cancion, .sub, .accent-line').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  // Swipe touch
+  const car = document.getElementById('carousel');
+  car.addEventListener('touchstart', e => { startX = e.touches[0].clientX; isDragging = true; }, { passive: true });
+  car.addEventListener('touchend', e => {
+    if (!isDragging) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) goTo(current + (dx < 0 ? 1 : -1));
+    isDragging = false;
+  });
+
+  // Teclado
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  // Ocultar hint después de primer swipe
+  car.addEventListener('touchstart', () => {
+    document.querySelector('.hint').style.display = 'none';
+  }, { once: true });
+</script>
+</body>
+</html>
